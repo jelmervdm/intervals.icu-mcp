@@ -50,6 +50,5 @@ async def test_router_recall_at_k():
 
     recall = hits / len(GOLDEN_QUERIES)
     assert recall >= MIN_RECALL, (
-        f"Router Recall@{TOP_K} = {recall:.0%} ({hits}/{len(GOLDEN_QUERIES)}) "
-        f"< {MIN_RECALL:.0%}; misses: {misses}"
+        f"Router Recall@{TOP_K} = {recall:.0%} ({hits}/{len(GOLDEN_QUERIES)}) " f"< {MIN_RECALL:.0%}; misses: {misses}"
     )
