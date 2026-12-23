@@ -2,15 +2,15 @@
 
 from typing import Annotated, Any, Dict, List, Optional
 from pydantic import Field
-from mcp.server.fastmcp import FastMCP
+from mcp.server.mcpserver import MCPServer
 from mcp.types import ToolAnnotations
 from intervals_mcp.client import IntervalsClient
 
 
-def register(mcp: FastMCP) -> None:
-    """Register activity management tools with FastMCP."""
+def register(mcp: MCPServer) -> None:
+    """Register activity management tools with MCPServer."""
 
-    @mcp.tool(annotations=ToolAnnotations(readOnlyHint=True))
+    @mcp.tool(annotations=ToolAnnotations(read_only_hint=True))
     def list_activities(
         oldest: Annotated[str, Field(description="Start date in YYYY-MM-DD format (e.g. '2026-07-01').")],
         newest: Annotated[str, Field(description="End date in YYYY-MM-DD format (e.g. '2026-07-26').")],
@@ -29,7 +29,7 @@ def register(mcp: FastMCP) -> None:
         client = IntervalsClient()
         return client.list_activities(oldest=oldest, newest=newest, athlete_id=athlete_id)
 
-    @mcp.tool(annotations=ToolAnnotations(readOnlyHint=True))
+    @mcp.tool(annotations=ToolAnnotations(read_only_hint=True))
     def get_activity(
         activity_id: Annotated[str, Field(description="The unique ID of the activity.")],
     ) -> Dict[str, Any]:
@@ -44,7 +44,7 @@ def register(mcp: FastMCP) -> None:
         client = IntervalsClient()
         return client.get_activity(activity_id=activity_id)
 
-    @mcp.tool(annotations=ToolAnnotations(destructiveHint=False, idempotentHint=True))
+    @mcp.tool(annotations=ToolAnnotations(read_only_hint=False, destructive_hint=False, idempotent_hint=True))
     def update_activity(
         activity_id: Annotated[str, Field(description="ID of the activity to update.")],
         name: Annotated[Optional[str], Field(description="New title for the activity.")] = None,
@@ -83,7 +83,7 @@ def register(mcp: FastMCP) -> None:
         client = IntervalsClient()
         return client.update_activity(activity_id=activity_id, updates=updates)
 
-    @mcp.tool(annotations=ToolAnnotations(destructiveHint=True, idempotentHint=True))
+    @mcp.tool(annotations=ToolAnnotations(read_only_hint=False, destructive_hint=True, idempotent_hint=True))
     def delete_activity(
         activity_id: Annotated[str, Field(description="Unique activity ID to delete.")],
     ) -> Dict[str, Any]:
@@ -97,7 +97,7 @@ def register(mcp: FastMCP) -> None:
         client = IntervalsClient()
         return client.delete_activity(activity_id=activity_id)
 
-    @mcp.tool(annotations=ToolAnnotations(readOnlyHint=True))
+    @mcp.tool(annotations=ToolAnnotations(read_only_hint=True))
     def list_activity_messages(activity_id: Annotated[str, Field(description="Activity ID.")]) -> List[Dict[str, Any]]:
         """Retrieve comments and coach messages associated with an activity.
 
@@ -109,7 +109,7 @@ def register(mcp: FastMCP) -> None:
         client = IntervalsClient()
         return client.get_activity_messages(activity_id=activity_id)
 
-    @mcp.tool(annotations=ToolAnnotations(destructiveHint=False, idempotentHint=False))
+    @mcp.tool(annotations=ToolAnnotations(read_only_hint=False, destructive_hint=False, idempotent_hint=False))
     def add_activity_message(
         activity_id: Annotated[str, Field(description="Activity ID.")],
         text: Annotated[str, Field(description="Comment or message text to attach.")],

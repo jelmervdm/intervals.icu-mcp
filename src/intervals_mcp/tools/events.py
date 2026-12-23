@@ -2,15 +2,15 @@
 
 from typing import Annotated, Any, Dict, List, Optional
 from pydantic import Field
-from mcp.server.fastmcp import FastMCP
+from mcp.server.mcpserver import MCPServer
 from mcp.types import ToolAnnotations
 from intervals_mcp.client import IntervalsClient
 
 
-def register(mcp: FastMCP) -> None:
-    """Register calendar and event management tools with FastMCP."""
+def register(mcp: MCPServer) -> None:
+    """Register calendar and event management tools with MCPServer."""
 
-    @mcp.tool(annotations=ToolAnnotations(readOnlyHint=True))
+    @mcp.tool(annotations=ToolAnnotations(read_only_hint=True))
     def list_events(
         oldest: Annotated[str, Field(description="Start date in YYYY-MM-DD format (e.g. '2026-07-01').")],
         newest: Annotated[str, Field(description="End date in YYYY-MM-DD format (e.g. '2026-07-26').")],
@@ -29,7 +29,7 @@ def register(mcp: FastMCP) -> None:
         client = IntervalsClient()
         return client.list_events(oldest=oldest, newest=newest, athlete_id=athlete_id)
 
-    @mcp.tool(annotations=ToolAnnotations(readOnlyHint=True))
+    @mcp.tool(annotations=ToolAnnotations(read_only_hint=True))
     def get_event(
         event_id: Annotated[int, Field(description="Calendar event ID.")],
         athlete_id: Annotated[str, Field(description="Athlete ID (defaults to '0' for authenticated athlete).")] = "0",
@@ -46,7 +46,7 @@ def register(mcp: FastMCP) -> None:
         client = IntervalsClient()
         return client.get_event(event_id=event_id, athlete_id=athlete_id)
 
-    @mcp.tool(annotations=ToolAnnotations(destructiveHint=False, idempotentHint=False))
+    @mcp.tool(annotations=ToolAnnotations(read_only_hint=False, destructive_hint=False, idempotent_hint=False))
     def create_event(
         start_date_local: Annotated[
             str,
@@ -85,7 +85,7 @@ def register(mcp: FastMCP) -> None:
         client = IntervalsClient()
         return client.create_event(event_data=event_data, athlete_id=athlete_id)
 
-    @mcp.tool(annotations=ToolAnnotations(destructiveHint=False, idempotentHint=True))
+    @mcp.tool(annotations=ToolAnnotations(read_only_hint=False, destructive_hint=False, idempotent_hint=True))
     def update_event(
         event_id: Annotated[int, Field(description="Calendar event ID to update.")],
         start_date_local: Annotated[
@@ -120,7 +120,7 @@ def register(mcp: FastMCP) -> None:
         client = IntervalsClient()
         return client.update_event(event_id=event_id, event_data=event_data, athlete_id=athlete_id)
 
-    @mcp.tool(annotations=ToolAnnotations(destructiveHint=True, idempotentHint=True))
+    @mcp.tool(annotations=ToolAnnotations(read_only_hint=False, destructive_hint=True, idempotent_hint=True))
     def delete_event(
         event_id: Annotated[int, Field(description="ID of the event to delete.")],
         athlete_id: Annotated[str, Field(description="Athlete ID (defaults to '0' for authenticated athlete).")] = "0",

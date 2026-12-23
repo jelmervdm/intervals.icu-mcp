@@ -4,13 +4,14 @@ import logging
 import os
 from typing import Any, Dict, Optional
 
-from mcp.server.fastmcp import FastMCP, Context
+from mcp.server.mcpserver import Context, MCPServer
+from mcp.types import ToolAnnotations
 
 from intervals_mcp.tools import activities, athlete, events, wellness, workouts
 
 logger = logging.getLogger(__name__)
 
-mcp = FastMCP(
+mcp = MCPServer(
     "intervals",
     instructions="Manage Intervals.icu activities, calendar events, wellness data, and workout library.",
 )
@@ -83,7 +84,7 @@ def _tool_summary(tool: Any) -> str:
     return f"{tool.name}({sig}) — {desc}"
 
 
-@mcp.tool()
+@mcp.tool(annotations=ToolAnnotations(read_only_hint=True))
 def route_tools(query: str) -> str:
     """Find tools relevant to your task. Call this FIRST, then use call_routed_tool to invoke them.
 
@@ -116,10 +117,8 @@ def route_tools(query: str) -> str:
     return "\n".join(lines)
 
 
-@mcp.tool()
-async def call_routed_tool(
-    name: str, arguments: str = "{}", ctx: Optional[Context] = None
-) -> str:  # type: ignore[assignment]
+@mcp.tool(annotations=ToolAnnotations(read_only_hint=False))
+async def call_routed_tool(name: str, arguments: str = "{}", ctx: Optional[Context] = None) -> str:
     """Invoke a tool returned by route_tools.
 
     Args:
@@ -142,14 +141,17 @@ async def call_routed_tool(
     except _json.JSONDecodeError as e:
         return f"Invalid JSON arguments: {e}"
 
-    tm = mcp._tool_manager  # type: ignore[attr-defined]
-    result = await tm.call_tool(name, parsed, ctx)
+    result = await mcp.call_tool(name, parsed, context=ctx)
+    if hasattr(result, "content"):
+        texts = [c.text for c in result.content if hasattr(c, "text")]
+        if texts:
+            return "\n".join(texts)
 
     return str(result)
 
 
 def _install_routing_hooks() -> None:
-    """Patch FastMCP's tool manager so only the base tools are listed if TOOL_ROUTING is set."""
+    """Patch MCPServer's tool manager so only the base tools are listed if TOOL_ROUTING is set."""
     if not _is_routed_mode():
         num_tools = len(mcp._tool_manager._tools)  # type: ignore[attr-defined]
         logger.info("Tool routing disabled — all %d tools visible", num_tools)

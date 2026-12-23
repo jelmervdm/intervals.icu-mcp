@@ -2,15 +2,15 @@
 
 from typing import Annotated, Any, Dict, List, Optional
 from pydantic import Field
-from mcp.server.fastmcp import FastMCP
+from mcp.server.mcpserver import MCPServer
 from mcp.types import ToolAnnotations
 from intervals_mcp.client import IntervalsClient
 
 
-def register(mcp: FastMCP) -> None:
-    """Register workout library tools with FastMCP."""
+def register(mcp: MCPServer) -> None:
+    """Register workout library tools with MCPServer."""
 
-    @mcp.tool(annotations=ToolAnnotations(readOnlyHint=True))
+    @mcp.tool(annotations=ToolAnnotations(read_only_hint=True))
     def list_workout_folders(
         athlete_id: Annotated[str, Field(description="Athlete ID (defaults to '0' for authenticated athlete).")] = "0",
     ) -> List[Dict[str, Any]]:
@@ -24,7 +24,7 @@ def register(mcp: FastMCP) -> None:
         client = IntervalsClient()
         return client.list_folders(athlete_id=athlete_id)
 
-    @mcp.tool(annotations=ToolAnnotations(readOnlyHint=True))
+    @mcp.tool(annotations=ToolAnnotations(read_only_hint=True))
     def list_workouts(
         folder_id: Annotated[Optional[int], Field(description="Optional workout folder ID to filter by.")] = None,
         athlete_id: Annotated[str, Field(description="Athlete ID (defaults to '0' for authenticated athlete).")] = "0",

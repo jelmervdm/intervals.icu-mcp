@@ -3,14 +3,16 @@
 Specification & Standard: https://github.com/glama-ai/tool-definition-quality-score
 """
 
+import asyncio
 from typing import Any, Dict
+
 from intervals_mcp.server import mcp
 
 
 def evaluate_tdqs() -> None:
     """Evaluate Tool Definition Quality Score (TDQS) across all registered tools."""
-    tm = mcp._tool_manager  # type: ignore[attr-defined]
-    tools: Dict[str, Any] = tm._tools  # type: ignore[attr-defined]
+    registered_tools = asyncio.run(mcp.list_tools())
+    tools: Dict[str, Any] = {t.name: t for t in registered_tools}
 
     total_tools = len(tools)
     tools_with_annotations = 0
@@ -51,7 +53,8 @@ def evaluate_tdqs() -> None:
         if has_usage:
             tools_with_usage_guidelines += 1
 
-        params = tool.parameters or {}
+        tool_dict = tool.model_dump(by_alias=True)
+        params = tool_dict.get("inputSchema") or {}
         props = params.get("properties", {})
         param_count = len([p for p in props if p not in ("ctx", "client")])
         described_count = 0
@@ -79,7 +82,7 @@ def evaluate_tdqs() -> None:
     pct_param = (tools_with_100pct_param_descs / total_tools) * 100
     pct_usage = (tools_with_usage_guidelines / total_tools) * 100
 
-    score = ((pct_anno / 100) * 1.5 + (pct_param / 100) * 2.0 + (pct_usage / 100) * 1.5)
+    score = (pct_anno / 100) * 1.5 + (pct_param / 100) * 2.0 + (pct_usage / 100) * 1.5
 
     print("\n---------------- SCORECARD METRICS ----------------")
     print(f"Tools Evaluated              : {total_tools}")

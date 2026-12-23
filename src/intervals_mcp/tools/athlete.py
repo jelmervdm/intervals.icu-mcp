@@ -2,15 +2,15 @@
 
 from typing import Annotated, Any, Dict
 from pydantic import Field
-from mcp.server.fastmcp import FastMCP
+from mcp.server.mcpserver import MCPServer
 from mcp.types import ToolAnnotations
 from intervals_mcp.client import IntervalsClient
 
 
-def register(mcp: FastMCP) -> None:
-    """Register athlete tools with FastMCP."""
+def register(mcp: MCPServer) -> None:
+    """Register athlete tools with MCPServer."""
 
-    @mcp.tool(annotations=ToolAnnotations(readOnlyHint=True))
+    @mcp.tool(annotations=ToolAnnotations(read_only_hint=True))
     def get_athlete_profile(
         athlete_id: Annotated[str, Field(description="Athlete ID (defaults to '0' for authenticated athlete).")] = "0",
     ) -> Dict[str, Any]:

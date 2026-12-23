@@ -2,15 +2,15 @@
 
 from typing import Annotated, Any, Dict, List, Optional
 from pydantic import Field
-from mcp.server.fastmcp import FastMCP
+from mcp.server.mcpserver import MCPServer
 from mcp.types import ToolAnnotations
 from intervals_mcp.client import IntervalsClient
 
 
-def register(mcp: FastMCP) -> None:
-    """Register wellness management tools with FastMCP."""
+def register(mcp: MCPServer) -> None:
+    """Register wellness management tools with MCPServer."""
 
-    @mcp.tool(annotations=ToolAnnotations(readOnlyHint=True))
+    @mcp.tool(annotations=ToolAnnotations(read_only_hint=True))
     def list_wellness(
         oldest: Annotated[str, Field(description="Start date in YYYY-MM-DD format (e.g. '2026-07-01').")],
         newest: Annotated[str, Field(description="End date in YYYY-MM-DD format (e.g. '2026-07-26').")],
@@ -29,7 +29,7 @@ def register(mcp: FastMCP) -> None:
         client = IntervalsClient()
         return client.list_wellness(oldest=oldest, newest=newest, athlete_id=athlete_id)
 
-    @mcp.tool(annotations=ToolAnnotations(readOnlyHint=True))
+    @mcp.tool(annotations=ToolAnnotations(read_only_hint=True))
     def get_wellness(
         date: Annotated[str, Field(description="Date string in YYYY-MM-DD format.")],
         athlete_id: Annotated[str, Field(description="Athlete ID (defaults to '0' for authenticated athlete).")] = "0",
@@ -46,7 +46,7 @@ def register(mcp: FastMCP) -> None:
         client = IntervalsClient()
         return client.get_wellness(date=date, athlete_id=athlete_id)
 
-    @mcp.tool(annotations=ToolAnnotations(destructiveHint=False, idempotentHint=True))
+    @mcp.tool(annotations=ToolAnnotations(read_only_hint=False, destructive_hint=False, idempotent_hint=True))
     def update_wellness(
         date: Annotated[str, Field(description="Target date in YYYY-MM-DD format.")],
         weight: Annotated[Optional[float], Field(description="Body weight in kilograms.")] = None,
