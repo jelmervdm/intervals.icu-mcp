@@ -2,8 +2,9 @@
 
 import logging
 import os
-from typing import Any, Dict, Optional
+from typing import Annotated, Any, Dict, Optional
 
+from pydantic import Field
 from mcp.server.mcpserver import Context, MCPServer
 from mcp.types import ToolAnnotations
 
@@ -85,7 +86,11 @@ def _tool_summary(tool: Any) -> str:
 
 
 @mcp.tool(annotations=ToolAnnotations(read_only_hint=True))
-def route_tools(query: str) -> str:
+def route_tools(
+    query: Annotated[
+        str, Field(description="Natural-language description of what you want to do (e.g. 'get athlete FTP').")
+    ],
+) -> str:
     """Find tools relevant to your task. Call this FIRST, then use call_routed_tool to invoke them.
 
     Args:
@@ -118,7 +123,11 @@ def route_tools(query: str) -> str:
 
 
 @mcp.tool(annotations=ToolAnnotations(read_only_hint=False))
-async def call_routed_tool(name: str, arguments: str = "{}", ctx: Optional[Context] = None) -> str:
+async def call_routed_tool(
+    name: Annotated[str, Field(description="Exact tool name returned by route_tools.")],
+    arguments: Annotated[str, Field(description="JSON object string of arguments to pass to the tool.")] = "{}",
+    ctx: Optional[Context] = None,
+) -> str:
     """Invoke a tool returned by route_tools.
 
     Args:
