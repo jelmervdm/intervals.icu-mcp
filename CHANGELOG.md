@@ -5,6 +5,25 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.2.0] - 2026-12-22
+
+### Changed
+- **Breaking:** Migrated from `FastMCP` (`mcp` 1.x) to `MCPServer` (`mcp` 2.x, `mcp[cli]>=2.0.0,<3.0.0`) across `server.py`, all domain tool modules, tests, and `scripts/check_tdqs.py`.
+- Updated `ToolAnnotations` definitions to `mcp` 2.x snake_case parameters (`read_only_hint`, `destructive_hint`, `idempotent_hint`).
+- Updated `call_routed_tool`, unit tests, and TDQS evaluator to use public `MCPServer` APIs (`list_tools()`, `call_tool()`).
+- Updated `requirements.txt` and regenerated `uv.lock` for `mcp` 2.x.
+- Updated GitHub Actions workflows to `actions/checkout@v7` and `actions/setup-python@v7`.
+
+### Added
+- Multi-arch (`linux/amd64` and `linux/arm64`) container image builds and publishing in `docker-publish.yml`.
+- Discord PR & Issue alert workflow (`pr-issue-alerts.yml`).
+- Added `--pull=newer` flag to Podman run configuration in `README.md`.
+
+## [0.1.3] - 2026-07-28
+
+### Fixed
+- Pinned `mcp` dependency constraint to `>=1.2.0,<2.0.0` prior to the `mcp` 2.x migration.
+
 ## [0.1.2] - 2026-07-27
 
 ### Changed
